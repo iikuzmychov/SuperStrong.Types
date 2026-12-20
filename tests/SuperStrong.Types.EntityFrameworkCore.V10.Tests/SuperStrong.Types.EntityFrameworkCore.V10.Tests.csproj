@@ -3,15 +3,28 @@
   <Import Project="..\..\eng\TestProject.props" />
 
   <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <RootNamespace>SuperStrong.Types.EntityFrameworkCore.Tests</RootNamespace>
     <NoWarn>$(NoWarn);EF1001</NoWarn>
   </PropertyGroup>
-  
+
+  <ItemGroup>
+    <Compile Include="..\SuperStrong.Types.EntityFrameworkCore.Tests\**\*.cs" />
+  </ItemGroup>
+
   <ItemGroup>
     <PackageReference Include="Npgsql.EntityFrameworkCore.PostgreSQL" VersionOverride="10.0.0" />
     <PackageReference Include="Respawn" />
     <PackageReference Include="Testcontainers.MsSql" />
     <PackageReference Include="Testcontainers.PostgreSql" />
     <PackageReference Include="Microsoft.EntityFrameworkCore.SqlServer" VersionOverride="10.0.0" />
+
+    <!--
+      Microsoft.EntityFrameworkCore.SqlServer 10.x.x depends on vulnerable version
+      of System.Security.Cryptography.Pkcs 9.x.x, so its version is explicitly pinned
+      to the lowest non-vulnerable one
+    -->
+    <PackageReference Include="System.Security.Cryptography.Pkcs" VersionOverride="9.0.21" />
   </ItemGroup>
 
   <ItemGroup>

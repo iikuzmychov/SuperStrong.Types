@@ -30,15 +30,5 @@
     <PackageVersion Include="Meziantou.Polyfill" Version="1.0.166" />
     <PackageVersion Include="Microsoft.SourceLink.GitHub" Version="10.0.402" />
   </ItemGroup>
-
-  <!-- Transitive pins -->
-  <ItemGroup>
-    <!--
-      Microsoft.EntityFrameworkCore.SqlServer 10.x.x depends on vulnerable version
-      of System.Security.Cryptography.Pkcs 9.x.x, so its version is explicitly pinned
-      to the lowest non-vulnerable one
-    -->
-    <PackageVersion Include="System.Security.Cryptography.Pkcs" Version="9.0.21" />
-  </ItemGroup>
   
 </Project>

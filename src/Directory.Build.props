@@ -5,7 +5,8 @@
   <ItemGroup>
     <InternalsVisibleTo Include="SuperStrong.Types.Tests" />
     <InternalsVisibleTo Include="SuperStrong.Types.CodeAnalysis.Tests" />
-    <InternalsVisibleTo Include="SuperStrong.Types.EntityFrameworkCore.Tests" />
+    <InternalsVisibleTo Include="SuperStrong.Types.EntityFrameworkCore.V10.Tests" />
+    <InternalsVisibleTo Include="SuperStrong.Types.EntityFrameworkCore.V11.Tests" />
     <InternalsVisibleTo Include="SuperStrong.Types.HotChocolate.Tests" />
   </ItemGroup>
   
