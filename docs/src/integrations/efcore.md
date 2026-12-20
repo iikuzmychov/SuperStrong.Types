@@ -12,7 +12,7 @@ First, install the package for your EF Core version from NuGet.
 
 ### EF Core 11
 
-Install [SuperStrong.Types.EntityFrameworkCore.V11](https://nuget.org) from NuGet:
+Install [SuperStrong.Types.EntityFrameworkCore.V11](https://www.nuget.org/packages/SuperStrong.Types.EntityFrameworkCore.V11) from NuGet:
 
 ::: code-group
 
@@ -28,7 +28,7 @@ dotnet add package SuperStrong.Types.EntityFrameworkCore.V11 --version {{ $front
 
 ### EF Core 10
 
-Install [SuperStrong.Types.EntityFrameworkCore.V10](https://nuget.org) from NuGet:
+Install [SuperStrong.Types.EntityFrameworkCore.V10](https://www.nuget.org/packages/SuperStrong.Types.EntityFrameworkCore.V10) from NuGet:
 
 ::: code-group
 
