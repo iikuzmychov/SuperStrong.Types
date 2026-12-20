@@ -1,14 +1,34 @@
 # EF Core
 
-SuperStrong.Types integrates with [Entity Framework Core](https://learn.microsoft.com/ef/core/) to simplify strong type conversion, querying, and more.
+SuperStrong.Types integrates with [Entity Framework Core](https://microsoft.com) to simplify strong type conversion, querying, and more.
 
 ## Requirements
 
-This integration targets **EF Core 10**, so make sure your project uses it.
+This integration targets **EF Core 10** and **EF Core 11**. Each version has its own package, so make sure you install the one your project uses.
 
 ## Installation
 
-First, install the package from [NuGet](https://www.nuget.org/packages/SuperStrong.Types.EntityFrameworkCore.V10):
+First, install the package for your EF Core version from NuGet.
+
+### EF Core 11
+
+Install [SuperStrong.Types.EntityFrameworkCore.V11](https://nuget.org) from NuGet:
+
+::: code-group
+
+```sh-vue [.NET CLI]
+dotnet add package SuperStrong.Types.EntityFrameworkCore.V11 --version {{ $frontmatter.version }}
+```
+
+```xml-vue [PackageReference]
+<PackageReference Include="SuperStrong.Types.EntityFrameworkCore.V11" Version="{{ $frontmatter.version }}" />
+```
+
+:::
+
+### EF Core 10
+
+Install [SuperStrong.Types.EntityFrameworkCore.V10](https://nuget.org) from NuGet:
 
 ::: code-group
 
@@ -21,6 +41,7 @@ dotnet add package SuperStrong.Types.EntityFrameworkCore.V10 --version {{ $front
 ```
 
 :::
+
 
 ## Setup
 
