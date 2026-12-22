@@ -53,6 +53,7 @@ public sealed class GenericTests
     [InlineData("struct")]
     [InlineData("record")]
     [InlineData("record struct")]
+    [InlineData("interface")]
     public Task Generates_correct_keyword_for_nested_strong_type(string ancestorKeyword)
     {
         var source = $$"""
@@ -224,6 +225,82 @@ public sealed class GenericTests
             """;
 
         return VerifyGeneratedSource(source);
+    }
+
+    [Fact]
+    public void Generates_strong_types_whose_names_differ_only_in_separators()
+    {
+        var source = """
+            using SuperStrong.Types;
+
+            namespace Sample.A_Z
+            {
+                [StrongType<int>]
+                public sealed partial class TestStrongType;
+            }
+
+            namespace Sample_A.Z
+            {
+                [StrongType<int>]
+                public sealed partial class TestStrongType;
+            }
+
+            namespace Sample.A
+            {
+                public partial class Z
+                {
+                    [StrongType<int>]
+                    public sealed partial class TestStrongType;
+                }
+            }
+            """;
+
+        Assert.Empty(SourceGeneratorDriver.GetErrors(new StrongTypeGenerator(), source));
+    }
+
+    [Fact]
+    public void Generates_strong_type_in_namespace_named_after_a_keyword()
+    {
+        var source = """
+            using SuperStrong.Types;
+
+            namespace Sample.@event;
+
+            [StrongType<int>]
+            public sealed partial class TestStrongType;
+            """;
+
+        Assert.Empty(SourceGeneratorDriver.GetErrors(new StrongTypeGenerator(), source));
+    }
+
+    [Fact]
+    public void Generates_every_strong_type_when_containers_differ_only_in_arity()
+    {
+        var source = """
+            using SuperStrong.Types;
+
+            namespace Sample;
+
+            public partial class Container
+            {
+                [StrongType<int>]
+                public sealed partial class TestStrongType;
+            }
+
+            public partial class Container<T>
+            {
+                [StrongType<int>]
+                public sealed partial class TestStrongType;
+            }
+            """;
+
+        var driver = SourceGeneratorDriver.Run(new StrongTypeGenerator(), source);
+        var result = driver.GetRunResult().Results.Single();
+
+        Assert.Null(result.Exception);
+        Assert.Equal(
+            2,
+            result.GeneratedSources.Count(generated => !SourceGeneratorDriver.IsPostInitializationSource(generated)));
     }
 
     [Theory]

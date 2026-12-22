@@ -144,7 +144,7 @@ internal sealed class StrongTypeGenerator : IIncrementalGenerator
 
         for (var current = typeSymbol.ContainingType; current is not null; current = current.ContainingType)
         {
-            ancestors.Add(new AncestorInfo(current.Name, GetAncestorDeclarationKeyword(current)));
+            ancestors.Add(new AncestorInfo(current.Name, current.MetadataName, GetAncestorDeclarationKeyword(current)));
         }
 
         ancestors.Reverse();
@@ -167,6 +167,7 @@ internal sealed class StrongTypeGenerator : IIncrementalGenerator
         {
             Namespace = namespaceName,
             TypeName = typeSymbol.Name,
+            TypeMetadataName = typeSymbol.MetadataName,
             Ancestors = ancestors.ToImmutable(),
             PrimitiveTypeName = primitiveType,
             TemplateTypeName = templateType,
@@ -185,6 +186,7 @@ internal sealed class StrongTypeGenerator : IIncrementalGenerator
         {
             TypeKind.Struct => symbol.IsRecord ? "record struct" : "struct",
             TypeKind.Class => symbol.IsRecord ? "record" : "class",
+            TypeKind.Interface => "interface",
             _ => throw new InvalidOperationException($"Unsupported type kind '{symbol.TypeKind}' for ancestor '{symbol.Name}'."),
         };
     }

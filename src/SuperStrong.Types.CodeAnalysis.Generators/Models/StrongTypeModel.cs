@@ -7,6 +7,7 @@ internal sealed record StrongTypeModel
 {
     public required string? Namespace { get; init; }
     public required string TypeName { get; init; }
+    public required string TypeMetadataName { get; init; }
     public required ImmutableArray<AncestorInfo> Ancestors { get; init; }
     public required string PrimitiveTypeName { get; init; }
     public required string? TemplateTypeName { get; init; }
@@ -25,20 +26,23 @@ internal sealed record StrongTypeModel
 
             if (!string.IsNullOrEmpty(Namespace))
             {
-                builder.Append(Namespace!.Replace('.', '_'));
+                builder.Append(ToHintNamePart(Namespace!.Replace("@", string.Empty)).Replace('.', '_'));
                 builder.Append('_');
             }
 
             foreach (var ancestor in Ancestors)
             {
-                builder.Append(ancestor.Name);
+                builder.Append(ToHintNamePart(ancestor.MetadataName));
                 builder.Append('_');
             }
 
-            builder.Append(TypeName);
+            builder.Append(ToHintNamePart(TypeMetadataName));
             builder.Append(".g.cs");
 
             return builder.ToString();
         }
     }
+
+    // "_" separates the parts of a hint name, so an underscore inside a part becomes "-", which no identifier can contain
+    private static string ToHintNamePart(string name) => name.Replace('_', '-');
 }
