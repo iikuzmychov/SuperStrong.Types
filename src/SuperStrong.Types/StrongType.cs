@@ -63,6 +63,7 @@ public static class StrongType
         return DefinitionCache<TStrongType, TPrimitive>.Definition;
     }
 
+    [Experimental(ExperimentalDiagnosticIds.Templates)]
     public static StrongTypeDefinition<TPrimitive> GetTemplateDefinition<TTemplate, TPrimitive>()
         where TTemplate : IStrongTypeTemplate<TPrimitive>
         where TPrimitive : notnull
@@ -77,6 +78,7 @@ public static class StrongType
         public static readonly StrongTypeDefinition<TPrimitive> Definition = TStrongType.Define();
     }
 
+    [Experimental(ExperimentalDiagnosticIds.Templates)]
     private static class TemplateDefinitionCache<TTemplate, TPrimitive>
         where TTemplate : IStrongTypeTemplate<TPrimitive>
         where TPrimitive : notnull

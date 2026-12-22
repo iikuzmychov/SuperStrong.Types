@@ -1,3 +1,5 @@
+#pragma warning disable SSTEXP001 // Templates are experimental
+
 using SuperStrong.Types.Reflection;
 
 namespace SuperStrong.Types.Tests.Reflection;
