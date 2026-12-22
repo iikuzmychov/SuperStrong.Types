@@ -1,5 +1,8 @@
-﻿namespace SuperStrong.Types;
+﻿using System.Diagnostics.CodeAnalysis;
 
+namespace SuperStrong.Types;
+
+[Experimental(ExperimentalDiagnosticIds.Templates)]
 public interface IStrongTypeTemplate<TPrimitive>
     where TPrimitive : notnull
 {

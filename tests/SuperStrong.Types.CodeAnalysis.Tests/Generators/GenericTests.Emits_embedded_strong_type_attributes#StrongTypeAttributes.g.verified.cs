@@ -10,6 +10,7 @@ namespace SuperStrong.Types
         where TPrimitive : notnull;
 
     [global::Microsoft.CodeAnalysis.EmbeddedAttribute]
+    [global::System.Diagnostics.CodeAnalysis.ExperimentalAttribute("SSTEXP001")]
     [global::System.AttributeUsage(global::System.AttributeTargets.Class, Inherited = false, AllowMultiple = false)]
     internal sealed class StrongTypeAttribute<TPrimitive, TTemplate> : global::System.Attribute
         where TPrimitive : notnull

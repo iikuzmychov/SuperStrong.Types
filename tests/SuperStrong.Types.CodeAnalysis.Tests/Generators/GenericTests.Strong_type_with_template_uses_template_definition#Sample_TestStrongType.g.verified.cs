@@ -63,8 +63,10 @@ namespace Sample
 
     partial class TestStrongType
     {
+        #pragma warning disable SSTEXP001
         [global::System.CodeDom.Compiler.GeneratedCodeAttribute("SuperStrong.Types.CodeAnalysis.Generators", "{Version}")]
         static global::SuperStrong.Types.StrongTypeDefinition<int> global::SuperStrong.Types.IStrongType<TestStrongType, int>.Define() => global::SuperStrong.Types.StrongType.GetTemplateDefinition<global::Sample.TestTemplate, int>();
+        #pragma warning restore SSTEXP001
     }
 
     partial class TestStrongType : global::System.IEquatable<TestStrongType>, global::System.Numerics.IEqualityOperators<TestStrongType, TestStrongType, bool>

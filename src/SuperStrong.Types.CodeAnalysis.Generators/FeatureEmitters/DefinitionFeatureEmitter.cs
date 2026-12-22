@@ -25,7 +25,17 @@ internal sealed class DefinitionFeatureEmitter : IStrongTypeFeatureEmitter
                     ? $"{SuperStrong_Types_StrongType}.GetTemplateDefinition<{model.TemplateTypeName}, {model.PrimitiveTypeName}>()"
                     : $"{SuperStrong_Types_StrongType}.Define<{model.PrimitiveTypeName}>()";
 
+                if (model.TemplateTypeName is not null)
+                {
+                    writer.Line($"#pragma warning disable {EmbeddedSources.TemplatesExperimentalDiagnosticId}");
+                }
+
                 writer.MemberLine($"static {definitionTypeName} {strongTypeInterface}.Define() => {body};");
+
+                if (model.TemplateTypeName is not null)
+                {
+                    writer.Line($"#pragma warning restore {EmbeddedSources.TemplatesExperimentalDiagnosticId}");
+                }
             }
         }
     }
