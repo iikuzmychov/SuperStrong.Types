@@ -60,10 +60,14 @@ internal sealed class EqualityFeatureEmitter : IStrongTypeFeatureEmitter
 
             writer.Line();
             writer.MemberLine($"public sealed override bool Equals(object? obj) => obj is {model.TypeName} other && Equals(other);");
+            writer.Line();
 
-            if (!model.UserOverridesGetHashCode)
+            if (model.UserDeclaresGetHashCode)
             {
-                writer.Line();
+                writer.Line("public override partial int GetHashCode();");
+            }
+            else
+            {
                 writer.MemberLine("public override int GetHashCode() => _value.GetHashCode();");
             }
         }

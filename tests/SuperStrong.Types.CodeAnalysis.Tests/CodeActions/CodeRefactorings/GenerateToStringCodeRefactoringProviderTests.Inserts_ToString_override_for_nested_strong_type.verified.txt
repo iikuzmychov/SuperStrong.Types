@@ -7,6 +7,6 @@ public partial class Container
     [StrongType<int>]
     public sealed partial class Inner
     {
-        public override string ToString() => _value.ToString();
+        public override partial string ToString() => _value.ToString();
     }
 }

@@ -15,7 +15,7 @@ public sealed class EqualityMembersAnalyzerTests
             [StrongType<int>]
             public sealed partial class TestStrongType
             {
-                public override int GetHashCode() => _value.GetHashCode();
+                public override partial int GetHashCode() => _value.GetHashCode();
             }
             """;
 
@@ -57,7 +57,7 @@ public sealed class EqualityMembersAnalyzerTests
                 [StrongType<int>]
                 public sealed partial class Inner
                 {
-                    public override int GetHashCode() => _value.GetHashCode();
+                    public override partial int GetHashCode() => _value.GetHashCode();
                 }
             }
             """;
@@ -80,7 +80,7 @@ public sealed class EqualityMembersAnalyzerTests
             {
                 public partial bool Equals(TestStrongType? other) => other is not null && _value.Equals(other._value);
 
-                public override int GetHashCode() => _value.GetHashCode();
+                public override partial int GetHashCode() => _value.GetHashCode();
             }
             """;
 

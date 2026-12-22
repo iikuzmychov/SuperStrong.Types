@@ -1,16 +1,16 @@
 # Customization
 
-While most of the generated code can't be modified, you can customize some methods.
+While most of the generated code can't be modified, you can customize some methods by implementing them as `partial`.
 
 ## ToString()
 
-Override `ToString()` manually, so the source generator will not emit a default implementation for it:
+Implement the partial `ToString()` method manually, so the source generator will not emit a default implementation for it:
 
 ```csharp
 [StrongType<string>]
 public sealed partial class Password
 {
-    public override string ToString() => "secret";
+    public override partial string ToString() => "secret";
 }
 ```
 
@@ -29,7 +29,7 @@ You can also use the **`Quick Actions`** → **`Generate ToString()`**.
 
 ## Equality
 
-Implement the partial `Equals(T)` method and override `GetHashCode()` manually, so the source generator will not emit a default implementation for those members:
+Implement the partial `Equals(T)` and `GetHashCode()` methods manually, so the source generator will not emit a default implementation for those members:
 
 ```csharp
 [StrongType<string>]
@@ -39,7 +39,7 @@ public sealed partial class Currency
         other is not null &&
         string.Equals(_value, other._value, StringComparison.OrdinalIgnoreCase);
 
-    public override int GetHashCode() =>
+    public override partial int GetHashCode() =>
         _value.GetHashCode(StringComparison.OrdinalIgnoreCase);
 }
 ```

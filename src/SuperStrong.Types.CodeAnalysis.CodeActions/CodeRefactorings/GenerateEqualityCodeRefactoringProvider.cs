@@ -53,7 +53,7 @@ internal sealed class GenerateEqualityCodeRefactoringProvider : CodeRefactoringP
         if (!StrongTypeDetection.DeclaresGetHashCode(strongTypeSymbol))
         {
             var getHashCodeDeclaration = SyntaxFactory.ParseMemberDeclaration(
-                "public override int GetHashCode() => _value.GetHashCode();")!;
+                "public override partial int GetHashCode() => _value.GetHashCode();")!;
 
             memberDeclarations.Add(getHashCodeDeclaration.WithElasticSpacing());
         }
