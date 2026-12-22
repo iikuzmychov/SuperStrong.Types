@@ -183,8 +183,8 @@ internal sealed class StrongTypeGenerator : IIncrementalGenerator
     {
         return symbol.TypeKind switch
         {
-            TypeKind.Struct => "struct",
-            TypeKind.Class => "class",
+            TypeKind.Struct => symbol.IsRecord ? "record struct" : "struct",
+            TypeKind.Class => symbol.IsRecord ? "record" : "class",
             _ => throw new InvalidOperationException($"Unsupported type kind '{symbol.TypeKind}' for ancestor '{symbol.Name}'."),
         };
     }
