@@ -45,9 +45,7 @@ public sealed class GenericTests
             public sealed partial class TestStrongType;
             """;
 
-        var driver = SourceGeneratorDriver.Run(new StrongTypeGenerator(), source);
-
-        return Verify(driver).IgnoreGeneratedResult(SourceGeneratorDriver.IsPostInitializationSource).UseParameters(primitive);
+        return VerifyGeneratedSource(source).UseParameters(primitive);
     }
 
     [Theory]
@@ -69,9 +67,7 @@ public sealed class GenericTests
             }
             """;
 
-        var driver = SourceGeneratorDriver.Run(new StrongTypeGenerator(), source);
-
-        return Verify(driver).IgnoreGeneratedResult(SourceGeneratorDriver.IsPostInitializationSource).UseParameters(ancestorKeyword.Replace(' ', '_'));
+        return VerifyGeneratedSource(source).UseParameters(ancestorKeyword.Replace(' ', '_'));
     }
 
     [Fact]
@@ -91,9 +87,7 @@ public sealed class GenericTests
             public sealed partial class TestStrongType;
             """;
 
-        var driver = SourceGeneratorDriver.Run(new StrongTypeGenerator(), source);
-
-        return Verify(driver).IgnoreGeneratedResult(SourceGeneratorDriver.IsPostInitializationSource);
+        return VerifyGeneratedSource(source);
     }
 
     [Fact]
@@ -111,9 +105,7 @@ public sealed class GenericTests
             }
             """;
 
-        var driver = SourceGeneratorDriver.Run(new StrongTypeGenerator(), source);
-
-        return Verify(driver).IgnoreGeneratedResult(SourceGeneratorDriver.IsPostInitializationSource);
+        return VerifyGeneratedSource(source);
     }
 
     [Fact]
@@ -131,9 +123,7 @@ public sealed class GenericTests
             }
             """;
 
-        var driver = SourceGeneratorDriver.Run(new StrongTypeGenerator(), source);
-
-        return Verify(driver).IgnoreGeneratedResult(SourceGeneratorDriver.IsPostInitializationSource);
+        return VerifyGeneratedSource(source);
     }
 
     [Fact]
@@ -151,15 +141,14 @@ public sealed class GenericTests
             }
             """;
 
-        var driver = SourceGeneratorDriver.Run(new StrongTypeGenerator(), source);
-
-        return Verify(driver).IgnoreGeneratedResult(SourceGeneratorDriver.IsPostInitializationSource);
+        return VerifyGeneratedSource(source, "CS0111", "CS8795");
     }
 
     [Fact]
     public Task Emits_defining_declaration_for_partial_Equals()
     {
         var source = """
+            using System;
             using SuperStrong.Types;
 
             namespace Sample;
@@ -175,15 +164,14 @@ public sealed class GenericTests
             }
             """;
 
-        var driver = SourceGeneratorDriver.Run(new StrongTypeGenerator(), source);
-
-        return Verify(driver).IgnoreGeneratedResult(SourceGeneratorDriver.IsPostInitializationSource);
+        return VerifyGeneratedSource(source);
     }
 
     [Fact]
     public Task Emits_defining_declaration_for_non_partial_Equals_so_it_does_not_compile()
     {
         var source = """
+            using System;
             using SuperStrong.Types;
 
             namespace Sample;
@@ -199,15 +187,14 @@ public sealed class GenericTests
             }
             """;
 
-        var driver = SourceGeneratorDriver.Run(new StrongTypeGenerator(), source);
-
-        return Verify(driver).IgnoreGeneratedResult(SourceGeneratorDriver.IsPostInitializationSource);
+        return VerifyGeneratedSource(source, "CS0111", "CS0121", "CS8795");
     }
 
     [Fact]
     public Task Skips_GetHashCode_generating_when_user_declares_it()
     {
         var source = """
+            using System;
             using SuperStrong.Types;
 
             namespace Sample;
@@ -223,8 +210,73 @@ public sealed class GenericTests
             }
             """;
 
+        return VerifyGeneratedSource(source);
+    }
+
+    [Fact]
+    public Task Generates_strong_type_in_global_namespace()
+    {
+        var source = """
+            using SuperStrong.Types;
+
+            [StrongType<int>]
+            public sealed partial class TestStrongType;
+            """;
+
+        return VerifyGeneratedSource(source);
+    }
+
+    [Theory]
+    [InlineData("StrongTypeAttribute<int>")]
+    [InlineData("SuperStrong.Types.StrongType<int>")]
+    [InlineData("global::SuperStrong.Types.StrongTypeAttribute<int>")]
+    public void Recognizes_every_spelling_of_the_attribute(string attribute)
+    {
+        var source = $$"""
+            using SuperStrong.Types;
+
+            namespace Sample;
+
+            [{{attribute}}]
+            public sealed partial class TestStrongType;
+
+            public static class Usage
+            {
+                public static int RoundTrip(int value) => TestStrongType.From(value).AsPrimitive();
+            }
+            """;
+
+        Assert.Empty(SourceGeneratorDriver.GetErrors(new StrongTypeGenerator(), source));
+    }
+
+    [Fact]
+    public void Ignores_an_attribute_with_the_same_name_from_another_namespace()
+    {
+        var source = """
+            using System;
+
+            namespace Sample;
+
+            public sealed class StrongTypeAttribute<TPrimitive> : Attribute;
+
+            [StrongType<int>]
+            public sealed partial class NotAStrongType;
+            """;
+
         var driver = SourceGeneratorDriver.Run(new StrongTypeGenerator(), source);
 
-        return Verify(driver).IgnoreGeneratedResult(SourceGeneratorDriver.IsPostInitializationSource);
+        var generatedSources = driver.GetRunResult().Results.Single().GeneratedSources;
+        Assert.All(generatedSources, generated => Assert.True(SourceGeneratorDriver.IsPostInitializationSource(generated)));
+    }
+
+    private static SettingsTask VerifyGeneratedSource(string source, params string[] expectedErrorIds)
+    {
+        var generator = new StrongTypeGenerator();
+        var errorIds = SourceGeneratorDriver.GetErrors(generator, source).Select(error => error.Id).Distinct().Order();
+
+        Assert.Equal(expectedErrorIds, errorIds);
+
+        return Verify(SourceGeneratorDriver.Run(generator, source))
+            .IgnoreGeneratedResult(SourceGeneratorDriver.IsPostInitializationSource);
     }
 }

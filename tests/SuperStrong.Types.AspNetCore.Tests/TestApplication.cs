@@ -4,6 +4,7 @@ using Microsoft.AspNetCore.Mvc.ApplicationParts;
 using Microsoft.AspNetCore.Mvc.Controllers;
 using Microsoft.AspNetCore.TestHost;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Logging;
 using System.Reflection;
 
 namespace SuperStrong.Types.AspNetCore.Tests;
@@ -65,6 +66,7 @@ internal sealed class TestApplication : IAsyncDisposable
         var builder = WebApplication.CreateSlimBuilder();
 
         builder.WebHost.UseTestServer();
+        builder.Logging.ClearProviders();
 
         configureBuilder(builder);
 

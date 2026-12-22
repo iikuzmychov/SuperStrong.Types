@@ -148,6 +148,16 @@ public sealed class StrongTypeDefinitionExtensionsTests
     }
 
     [Fact]
+    public void HasMinValue_adds_an_inclusive_MinValueValidator()
+    {
+        var definition = StrongType.Define<int>().HasMinValue(5);
+
+        var validator = Assert.IsType<MinValueValidator<int>>(Assert.Single(definition.Validators));
+        Assert.Equal(5, validator.MinValue);
+        Assert.False(validator.IsExclusive);
+    }
+
+    [Fact]
     public void HasMinValue_passes_exclusivity_to_the_validator()
     {
         var definition = StrongType.Define<int>().HasMinValue(5, isExclusive: true);
@@ -158,6 +168,16 @@ public sealed class StrongTypeDefinitionExtensionsTests
     }
 
     [Fact]
+    public void HasMaxValue_adds_an_inclusive_MaxValueValidator()
+    {
+        var definition = StrongType.Define<int>().HasMaxValue(5);
+
+        var validator = Assert.IsType<MaxValueValidator<int>>(Assert.Single(definition.Validators));
+        Assert.Equal(5, validator.MaxValue);
+        Assert.False(validator.IsExclusive);
+    }
+
+    [Fact]
     public void HasMaxValue_passes_exclusivity_to_the_validator()
     {
         var definition = StrongType.Define<int>().HasMaxValue(5, isExclusive: true);
@@ -165,6 +185,24 @@ public sealed class StrongTypeDefinitionExtensionsTests
         var validator = Assert.IsType<MaxValueValidator<int>>(Assert.Single(definition.Validators));
         Assert.Equal(5, validator.MaxValue);
         Assert.True(validator.IsExclusive);
+    }
+
+    [Fact]
+    public void HasMinLength_adds_MinLengthValidator()
+    {
+        var definition = StrongType.Define<string>().HasMinLength(4);
+
+        var validator = Assert.IsType<MinLengthValidator>(Assert.Single(definition.Validators));
+        Assert.Equal(4, validator.MinLength);
+    }
+
+    [Fact]
+    public void HasMaxLength_adds_MaxLengthValidator()
+    {
+        var definition = StrongType.Define<string>().HasMaxLength(4);
+
+        var validator = Assert.IsType<MaxLengthValidator>(Assert.Single(definition.Validators));
+        Assert.Equal(4, validator.MaxLength);
     }
 
     [Fact]

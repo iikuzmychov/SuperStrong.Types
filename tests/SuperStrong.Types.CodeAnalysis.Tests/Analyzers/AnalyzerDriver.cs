@@ -13,13 +13,9 @@ internal static class AnalyzerDriver
 
     public static async Task<IReadOnlyList<Diagnostic>> GetDiagnosticsAsync(DiagnosticAnalyzer analyzer, Document document)
     {
-        var compilation = await document.Project.GetCompilationAsync();
+        var cancellationToken = TestContext.Current.CancellationToken;
+        var compilation = await document.Project.GetCompilationAsync(cancellationToken);
 
-        if (compilation is null)
-        {
-            return [];
-        }
-
-        return await compilation.WithAnalyzers([analyzer]).GetAnalyzerDiagnosticsAsync();
+        return await compilation!.WithAnalyzers([analyzer]).GetAnalyzerDiagnosticsAsync(cancellationToken);
     }
 }

@@ -5,18 +5,17 @@ using System.Data.Common;
 
 namespace SuperStrong.Types.EntityFrameworkCore.Tests;
 
-public sealed class SqlServerDatabaseFixture(SqlServerContainerFixture container) : DatabaseFixture
+public sealed class SqlServerDatabaseFixture(SqlServerContainerFixture container) : DatabaseFixture(container)
 {
-    public override void Configure(DbContextOptionsBuilder builder) => builder.UseSqlServer(ConnectionString);
-
-    protected override string AdminConnectionString => container.Container.GetConnectionString();
     protected override IDbAdapter DbAdapter => Respawn.DbAdapter.SqlServer;
 
-    protected override DbConnection CreateConnection(string connectionString) => new SqlConnection(connectionString);
+    public override void Configure(DbContextOptionsBuilder builder) => builder.UseSqlServer(ConnectionString);
 
-    protected override string GetDatabaseConnectionString(string adminConnectionString, string databaseName)
+    protected override DbConnection CreateConnection() => new SqlConnection(ConnectionString);
+
+    protected override string GetDatabaseConnectionString(string serverConnectionString, string databaseName)
     {
-        var builder = new SqlConnectionStringBuilder(adminConnectionString)
+        var builder = new SqlConnectionStringBuilder(serverConnectionString)
         {
             InitialCatalog = databaseName,
         };
@@ -24,14 +23,10 @@ public sealed class SqlServerDatabaseFixture(SqlServerContainerFixture container
         return builder.ToString();
     }
 
-    protected override string GetCreateDatabaseCommandText(string databaseName)
-        => $"create database [{databaseName}]";
-
-    protected override string GetDropDatabaseCommandText(string databaseName)
+    protected override void ClearConnectionPool()
     {
-        return $"""
-            alter database [{databaseName}] set single_user with rollback immediate;
-            drop database [{databaseName}];
-            """;
+        using var connection = new SqlConnection(ConnectionString);
+
+        SqlConnection.ClearPool(connection);
     }
 }

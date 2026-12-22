@@ -22,9 +22,7 @@ public sealed class DiagnosticTests
             public sealed partial class TestStrongType;
             """;
 
-        var driver = SourceGeneratorDriver.Run(new StrongTypeGenerator(), source);
-
-        return Verify(driver).IgnoreGeneratedResult(SourceGeneratorDriver.IsPostInitializationSource);
+        return VerifyDiagnostics(source);
     }
 
     [Fact]
@@ -39,9 +37,7 @@ public sealed class DiagnosticTests
             public sealed class TestStrongType;
             """;
 
-        var driver = SourceGeneratorDriver.Run(new StrongTypeGenerator(), source);
-
-        return Verify(driver).IgnoreGeneratedResult(SourceGeneratorDriver.IsPostInitializationSource);
+        return VerifyDiagnostics(source);
     }
 
     [Fact]
@@ -56,9 +52,7 @@ public sealed class DiagnosticTests
             public sealed partial record TestStrongType;
             """;
 
-        var driver = SourceGeneratorDriver.Run(new StrongTypeGenerator(), source);
-
-        return Verify(driver).IgnoreGeneratedResult(SourceGeneratorDriver.IsPostInitializationSource);
+        return VerifyDiagnostics(source);
     }
 
     [Fact]
@@ -75,9 +69,7 @@ public sealed class DiagnosticTests
             public sealed partial class TestStrongType : TestBaseClass;
             """;
 
-        var driver = SourceGeneratorDriver.Run(new StrongTypeGenerator(), source);
-
-        return Verify(driver).IgnoreGeneratedResult(SourceGeneratorDriver.IsPostInitializationSource);
+        return VerifyDiagnostics(source);
     }
 
     [Fact]
@@ -92,8 +84,12 @@ public sealed class DiagnosticTests
             public abstract partial class TestStrongType;
             """;
 
-        var driver = SourceGeneratorDriver.Run(new StrongTypeGenerator(), source);
+        return VerifyDiagnostics(source);
+    }
 
-        return Verify(driver).IgnoreGeneratedResult(SourceGeneratorDriver.IsPostInitializationSource);
+    private static SettingsTask VerifyDiagnostics(string source)
+    {
+        return Verify(SourceGeneratorDriver.Run(new StrongTypeGenerator(), source))
+            .IgnoreGeneratedResult(SourceGeneratorDriver.IsPostInitializationSource);
     }
 }

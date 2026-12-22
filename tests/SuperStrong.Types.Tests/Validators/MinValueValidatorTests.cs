@@ -5,6 +5,20 @@ namespace SuperStrong.Types.Tests.Validators;
 public sealed class MinValueValidatorTests
 {
     [Fact]
+    public void Constructor_throws_for_null_min_value()
+    {
+        Assert.Throws<ArgumentNullException>(() => new MinValueValidator<string>(null!));
+    }
+
+    [Fact]
+    public void Exposes_min_value()
+    {
+        var validator = new MinValueValidator<int>(5);
+
+        Assert.Equal(5, validator.MinValue);
+    }
+
+    [Fact]
     public void IsExclusive_defaults_to_false()
     {
         var validator = new MinValueValidator<int>(5);
@@ -64,5 +78,13 @@ public sealed class MinValueValidatorTests
 
         Assert.False(result.IsValid);
         Assert.Equal("Value must be greater than 5.", result.ErrorMessage);
+    }
+
+    [Fact]
+    public void Validate_throws_for_null()
+    {
+        var validator = new MinValueValidator<string>("a");
+
+        Assert.Throws<ArgumentNullException>(() => validator.Validate(null!));
     }
 }

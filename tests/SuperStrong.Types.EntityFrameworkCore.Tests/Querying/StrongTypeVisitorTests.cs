@@ -1,9 +1,10 @@
 using SuperStrong.Types.EntityFrameworkCore.Internal;
+using SuperStrong.Types.Tests;
 using System.Linq.Expressions;
 
 namespace SuperStrong.Types.EntityFrameworkCore.Tests.Querying;
 
-public sealed partial class StrongTypeVisitorTests
+public sealed class StrongTypeVisitorTests
 {
     [Fact]
     public void Visitor_replaces_AsPrimitive_call_with_cast_to_underlying_type()
@@ -29,11 +30,5 @@ public sealed partial class StrongTypeVisitorTests
     private sealed class NotAStrongType
     {
         public int AsPrimitive() => throw new NotImplementedException();
-    }
-
-    [StrongType<int>]
-    private sealed partial class StrongInt
-    {
-        public static partial StrongTypeDefinition<int> Define() => StrongType.Define<int>();
     }
 }

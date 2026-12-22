@@ -5,31 +5,29 @@ using System.Data.Common;
 
 namespace SuperStrong.Types.EntityFrameworkCore.Tests;
 
-public sealed class NpgsqlDatabaseFixture(NpgsqlContainerFixture container) : DatabaseFixture
+public sealed class NpgsqlDatabaseFixture(NpgsqlContainerFixture container) : DatabaseFixture(container)
 {
-    public override void Configure(DbContextOptionsBuilder builder)
-    {
-        builder.UseNpgsql($"{ConnectionString};Include Error Detail=true");
-    }
-
-    protected override string AdminConnectionString => container.Container.GetConnectionString();
     protected override IDbAdapter DbAdapter => Respawn.DbAdapter.Postgres;
 
-    protected override DbConnection CreateConnection(string connectionString) => new NpgsqlConnection(connectionString);
+    public override void Configure(DbContextOptionsBuilder builder) => builder.UseNpgsql(ConnectionString);
 
-    protected override string GetDatabaseConnectionString(string adminConnectionString, string databaseName)
+    protected override DbConnection CreateConnection() => new NpgsqlConnection(ConnectionString);
+
+    protected override string GetDatabaseConnectionString(string serverConnectionString, string databaseName)
     {
-        var builder = new NpgsqlConnectionStringBuilder(adminConnectionString)
+        var builder = new NpgsqlConnectionStringBuilder(serverConnectionString)
         {
             Database = databaseName,
+            IncludeErrorDetail = true,
         };
 
         return builder.ToString();
     }
 
-    protected override string GetCreateDatabaseCommandText(string databaseName)
-        => @$"create database ""{databaseName}""";
+    protected override void ClearConnectionPool()
+    {
+        using var connection = new NpgsqlConnection(ConnectionString);
 
-    protected override string GetDropDatabaseCommandText(string databaseName)
-        => @$"drop database ""{databaseName}"" with (force)";
+        NpgsqlConnection.ClearPool(connection);
+    }
 }

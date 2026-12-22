@@ -37,4 +37,12 @@ public sealed class LowerInvariantValidatorTests
         Assert.False(result.IsValid);
         Assert.Equal("Value must be in lower invariant case.", result.ErrorMessage);
     }
+
+    [Fact]
+    public void Validate_throws_for_null()
+    {
+        var validator = new LowerInvariantValidator();
+
+        Assert.Throws<ArgumentNullException>(() => validator.Validate(null!));
+    }
 }

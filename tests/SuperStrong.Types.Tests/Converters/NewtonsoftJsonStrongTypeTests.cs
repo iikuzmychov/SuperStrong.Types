@@ -234,7 +234,6 @@ public abstract class NewtonsoftJsonStrongTypeTests<TStrongType, TPrimitive, TVa
         Assert.False(converter.CanConvert(typeof(TPrimitive)));
     }
 
-
     [Fact]
     public void Null_strong_type_serializes_to_null()
     {
@@ -301,14 +300,14 @@ public abstract class NewtonsoftJsonStrongTypeTests<TStrongType, TPrimitive, TVa
     [MemberData(nameof(StrongTypeKeyDictionarySerializationSamples))]
     public void Strong_type_serializes_as_dictionary_key_like_its_primitive(
         Type primitiveKeysDictionaryType,
-        Type strongTypekeysDictionaryType,
+        Type strongTypeKeysDictionaryType,
         TStrongType strongType)
     {
         var primitiveKeysDictionary = CreateSingleEntryDictionary<TPrimitive, object>(
             primitiveKeysDictionaryType, strongType.AsPrimitive(), "value");
 
         var strongTypeKeysDictionary = CreateSingleEntryDictionary<TStrongType, object>(
-            strongTypekeysDictionaryType, strongType, "value");
+            strongTypeKeysDictionaryType, strongType, "value");
 
         var primitiveKeysDictionaryJson = JsonConvert.SerializeObject(primitiveKeysDictionary, _settings);
         var strongTypeKeysDictionaryJson = JsonConvert.SerializeObject(strongTypeKeysDictionary, _settings);
@@ -328,16 +327,16 @@ public abstract class NewtonsoftJsonStrongTypeTests<TStrongType, TPrimitive, TVa
             primitiveKeysDictionaryType,
             _settings)!;
 
-        var strongTypeKeyDdictionary = (IEnumerable<KeyValuePair<TStrongType, object>>)JsonConvert.DeserializeObject(
+        var strongTypeKeysDictionary = (IEnumerable<KeyValuePair<TStrongType, object>>)JsonConvert.DeserializeObject(
             json,
             strongTypeKeysDictionaryType,
             _settings)!;
 
         Assert.IsAssignableFrom(primitiveKeysDictionaryType, primitiveKeysDictionary);
-        Assert.IsAssignableFrom(strongTypeKeysDictionaryType, strongTypeKeyDdictionary);
+        Assert.IsAssignableFrom(strongTypeKeysDictionaryType, strongTypeKeysDictionary);
 
         var primitiveKeysDictionaryEntry = Assert.Single(primitiveKeysDictionary);
-        var strongTypeKeysDictionaryEntry = Assert.Single(strongTypeKeyDdictionary);
+        var strongTypeKeysDictionaryEntry = Assert.Single(strongTypeKeysDictionary);
 
         Assert.Equal(primitiveKeysDictionaryEntry.Key, strongTypeKeysDictionaryEntry.Key.AsPrimitive());
         Assert.Equal(primitiveKeysDictionaryEntry.Value, strongTypeKeysDictionaryEntry.Value);
@@ -376,62 +375,101 @@ public abstract class NewtonsoftJsonStrongTypeTests<TStrongType, TPrimitive, TVa
     }
 }
 
-public sealed class BoolNewtonsoftJsonTests
+public sealed class NewtonsoftJsonStrongTypeDictionaryTests
+{
+    private static readonly JsonSerializerSettings _settings = new()
+    {
+        Converters = { new JsonStrongTypeConverter(), new JsonStrongTypeDictionaryConverter() },
+    };
+
+    public sealed class CustomDictionary : Dictionary<StrongInt, string>;
+
+    public sealed class UnsupportedDictionary(int capacity) : Dictionary<StrongInt, string>(capacity);
+
+    [Fact]
+    public void Null_dictionary_deserializes_from_null()
+    {
+        Assert.Null(JsonConvert.DeserializeObject<Dictionary<StrongInt, string>>("null", _settings));
+    }
+
+    [Fact]
+    public void Custom_dictionary_type_round_trips()
+    {
+        var dictionary = new CustomDictionary { [StrongInt.From(1)] = "a", [StrongInt.From(2)] = "b" };
+
+        var json = JsonConvert.SerializeObject(dictionary, _settings);
+        var deserialized = JsonConvert.DeserializeObject<CustomDictionary>(json, _settings);
+
+        Assert.Equal("""{"1":"a","2":"b"}""", json);
+        Assert.Equal(dictionary, Assert.IsType<CustomDictionary>(deserialized));
+    }
+
+    [Fact]
+    public void Dictionary_type_that_can_not_be_created_is_rejected()
+    {
+        var exception = Assert.Throws<JsonSerializationException>(
+            () => JsonConvert.DeserializeObject<UnsupportedDictionary>("""{"1":"a"}""", _settings));
+
+        Assert.Equal($"Cannot create an instance of dictionary type '{typeof(UnsupportedDictionary)}'.", exception.Message);
+    }
+}
+
+public sealed class BoolNewtonsoftJsonStrongTypeTests
     : NewtonsoftJsonStrongTypeTests<StrongBool, bool, StrongBool.ValidPrimitiveSamples, StrongBool.InvalidPrimitiveSamples>;
 
-public sealed class ByteNewtonsoftJsonTests
+public sealed class ByteNewtonsoftJsonStrongTypeTests
     : NewtonsoftJsonStrongTypeTests<StrongByte, byte, StrongByte.ValidPrimitiveSamples, StrongByte.InvalidPrimitiveSamples>;
 
-public sealed class SByteNewtonsoftJsonTests
+public sealed class SByteNewtonsoftJsonStrongTypeTests
     : NewtonsoftJsonStrongTypeTests<StrongSByte, sbyte, StrongSByte.ValidPrimitiveSamples, StrongSByte.InvalidPrimitiveSamples>;
 
-public sealed class ShortNewtonsoftJsonTests
+public sealed class ShortNewtonsoftJsonStrongTypeTests
     : NewtonsoftJsonStrongTypeTests<StrongShort, short, StrongShort.ValidPrimitiveSamples, StrongShort.InvalidPrimitiveSamples>;
 
-public sealed class UShortNewtonsoftJsonTests
+public sealed class UShortNewtonsoftJsonStrongTypeTests
     : NewtonsoftJsonStrongTypeTests<StrongUShort, ushort, StrongUShort.ValidPrimitiveSamples, StrongUShort.InvalidPrimitiveSamples>;
 
-public sealed class IntNewtonsoftJsonTests
+public sealed class IntNewtonsoftJsonStrongTypeTests
     : NewtonsoftJsonStrongTypeTests<StrongInt, int, StrongInt.ValidPrimitiveSamples, StrongInt.InvalidPrimitiveSamples>;
 
-public sealed class UIntNewtonsoftJsonTests
+public sealed class UIntNewtonsoftJsonStrongTypeTests
     : NewtonsoftJsonStrongTypeTests<StrongUInt, uint, StrongUInt.ValidPrimitiveSamples, StrongUInt.InvalidPrimitiveSamples>;
 
-public sealed class LongNewtonsoftJsonTests
+public sealed class LongNewtonsoftJsonStrongTypeTests
     : NewtonsoftJsonStrongTypeTests<StrongLong, long, StrongLong.ValidPrimitiveSamples, StrongLong.InvalidPrimitiveSamples>;
 
-public sealed class ULongNewtonsoftJsonTests
+public sealed class ULongNewtonsoftJsonStrongTypeTests
     : NewtonsoftJsonStrongTypeTests<StrongULong, ulong, StrongULong.ValidPrimitiveSamples, StrongULong.InvalidPrimitiveSamples>;
 
-public sealed class FloatNewtonsoftJsonTests
+public sealed class FloatNewtonsoftJsonStrongTypeTests
     : NewtonsoftJsonStrongTypeTests<StrongFloat, float, StrongFloat.ValidPrimitiveSamples, StrongFloat.InvalidPrimitiveSamples>;
 
-public sealed class DoubleNewtonsoftJsonTests
+public sealed class DoubleNewtonsoftJsonStrongTypeTests
     : NewtonsoftJsonStrongTypeTests<StrongDouble, double, StrongDouble.ValidPrimitiveSamples, StrongDouble.InvalidPrimitiveSamples>;
 
-public sealed class DecimalNewtonsoftJsonTests
+public sealed class DecimalNewtonsoftJsonStrongTypeTests
     : NewtonsoftJsonStrongTypeTests<StrongDecimal, decimal, StrongDecimal.ValidPrimitiveSamples, StrongDecimal.InvalidPrimitiveSamples>;
 
-public sealed class StringNewtonsoftJsonTests
+public sealed class StringNewtonsoftJsonStrongTypeTests
     : NewtonsoftJsonStrongTypeTests<StrongString, string, StrongString.ValidPrimitiveSamples, StrongString.InvalidPrimitiveSamples>;
 
-public sealed class CharNewtonsoftJsonTests
+public sealed class CharNewtonsoftJsonStrongTypeTests
     : NewtonsoftJsonStrongTypeTests<StrongChar, char, StrongChar.ValidPrimitiveSamples, StrongChar.InvalidPrimitiveSamples>;
 
-public sealed class GuidNewtonsoftJsonTests
+public sealed class GuidNewtonsoftJsonStrongTypeTests
     : NewtonsoftJsonStrongTypeTests<StrongGuid, Guid, StrongGuid.ValidPrimitiveSamples, StrongGuid.InvalidPrimitiveSamples>;
 
-public sealed class DateTimeNewtonsoftJsonTests
+public sealed class DateTimeNewtonsoftJsonStrongTypeTests
     : NewtonsoftJsonStrongTypeTests<StrongDateTime, DateTime, StrongDateTime.ValidPrimitiveSamples, StrongDateTime.InvalidPrimitiveSamples>;
 
-public sealed class DateTimeOffsetNewtonsoftJsonTests
+public sealed class DateTimeOffsetNewtonsoftJsonStrongTypeTests
     : NewtonsoftJsonStrongTypeTests<StrongDateTimeOffset, DateTimeOffset, StrongDateTimeOffset.ValidPrimitiveSamples, StrongDateTimeOffset.InvalidPrimitiveSamples>;
 
-public sealed class DateOnlyNewtonsoftJsonTests
+public sealed class DateOnlyNewtonsoftJsonStrongTypeTests
     : NewtonsoftJsonStrongTypeTests<StrongDateOnly, DateOnly, StrongDateOnly.ValidPrimitiveSamples, StrongDateOnly.InvalidPrimitiveSamples>;
 
-public sealed class TimeOnlyNewtonsoftJsonTests
+public sealed class TimeOnlyNewtonsoftJsonStrongTypeTests
     : NewtonsoftJsonStrongTypeTests<StrongTimeOnly, TimeOnly, StrongTimeOnly.ValidPrimitiveSamples, StrongTimeOnly.InvalidPrimitiveSamples>;
 
-public sealed class TimeSpanNewtonsoftJsonTests
+public sealed class TimeSpanNewtonsoftJsonStrongTypeTests
     : NewtonsoftJsonStrongTypeTests<StrongTimeSpan, TimeSpan, StrongTimeSpan.ValidPrimitiveSamples, StrongTimeSpan.InvalidPrimitiveSamples>;

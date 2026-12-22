@@ -31,18 +31,6 @@ public abstract class StrongTypeConverterTests<TStrongType, TPrimitive, TValidPr
     }
 
     [Fact]
-    public void Constructor_throws_for_null()
-    {
-        Assert.Throws<ArgumentNullException>(() => new StrongTypeConverter(null!));
-    }
-
-    [Fact]
-    public void Constructor_throws_for_non_strong_type()
-    {
-        Assert.Throws<ArgumentException>(() => new StrongTypeConverter(typeof(TPrimitive)));
-    }
-
-    [Fact]
     public void Strong_type_uses_the_converter()
     {
         Assert.IsType<StrongTypeConverter<TStrongType, TPrimitive>>(_converter);
@@ -111,7 +99,7 @@ public abstract class StrongTypeConverterTests<TStrongType, TPrimitive, TValidPr
             typeof(string));
 
         var strongTypeText = _converter.ConvertTo(
-            null, 
+            null,
             CultureInfo.InvariantCulture,
             strongType,
             typeof(string));
@@ -127,6 +115,44 @@ public abstract class StrongTypeConverterTests<TStrongType, TPrimitive, TValidPr
         var strongType = (TStrongType)_converter.ConvertFrom(null, CultureInfo.InvariantCulture, text)!;
 
         Assert.Equal(primitive, strongType.AsPrimitive());
+    }
+}
+
+public sealed class NonGenericStrongTypeConverterTests
+{
+    private static readonly StrongTypeConverter _converter = new(typeof(StrongInt));
+
+    [Fact]
+    public void Constructor_throws_for_null()
+    {
+        Assert.Throws<ArgumentNullException>(() => new StrongTypeConverter(null!));
+    }
+
+    [Fact]
+    public void Constructor_throws_for_non_strong_type()
+    {
+        Assert.Throws<ArgumentException>(() => new StrongTypeConverter(typeof(int)));
+    }
+
+    [Theory]
+    [InlineData(typeof(int), true)]
+    [InlineData(typeof(string), true)]
+    [InlineData(typeof(Guid), false)]
+    public void Reports_the_conversions_of_the_strong_type(Type type, bool isSupported)
+    {
+        Assert.Equal(isSupported, _converter.CanConvertFrom(type));
+    }
+
+    [Fact]
+    public void Converts_the_strong_type_in_both_directions()
+    {
+        var strongType = StrongInt.From(42);
+
+        Assert.True(_converter.CanConvertTo(typeof(int)));
+        Assert.Equal(strongType, _converter.ConvertFrom(42));
+        Assert.Equal(strongType, _converter.ConvertFromInvariantString("42"));
+        Assert.Equal(42, _converter.ConvertTo(strongType, typeof(int)));
+        Assert.Equal("42", _converter.ConvertToInvariantString(strongType));
     }
 }
 

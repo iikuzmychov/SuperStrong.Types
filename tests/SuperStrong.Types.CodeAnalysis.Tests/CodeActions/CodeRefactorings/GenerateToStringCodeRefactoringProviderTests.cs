@@ -62,9 +62,9 @@ public sealed class GenerateToStringCodeRefactoringProviderTests
             }
             """;
 
-        var isRefactoringOffered = await CodeRefactoringDriver.OffersRefactoringAsync(new GenerateToStringCodeRefactoringProvider(), source);
+        var actions = await CodeRefactoringDriver.GetActionsAsync(new GenerateToStringCodeRefactoringProvider(), source);
 
-        Assert.False(isRefactoringOffered);
+        Assert.Empty(actions);
     }
 
     [Fact]
@@ -118,8 +118,8 @@ public sealed class GenerateToStringCodeRefactoringProviderTests
             public sealed partial class NotAStrongType;
             """;
 
-        var isRefactoringOffered = await CodeRefactoringDriver.OffersRefactoringAsync(new GenerateToStringCodeRefactoringProvider(), source);
+        var actions = await CodeRefactoringDriver.GetActionsAsync(new GenerateToStringCodeRefactoringProvider(), source);
 
-        Assert.False(isRefactoringOffered);
+        Assert.Empty(actions);
     }
 }
