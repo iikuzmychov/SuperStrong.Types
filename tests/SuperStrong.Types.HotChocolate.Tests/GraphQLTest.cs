@@ -51,12 +51,17 @@ internal static class GraphQLTest
         return response.RootElement.GetProperty("data").GetProperty(field);
     }
 
-    public static JsonElement GetErrors(JsonDocument response)
+    public static void AssertFailed(JsonDocument response)
     {
         Assert.True(
             response.RootElement.TryGetProperty("errors", out var errors),
             "Expected the response to contain errors, but it has none.");
 
-        return errors;
+        Assert.NotEmpty(errors.EnumerateArray());
+
+        if (response.RootElement.TryGetProperty("data", out var data))
+        {
+            Assert.Equal(JsonValueKind.Null, data.ValueKind);
+        }
     }
 }

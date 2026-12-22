@@ -1,4 +1,6 @@
 using SuperStrong.Types.Reflection;
+using System.Reflection;
+using System.Reflection.Emit;
 
 namespace SuperStrong.Types.Tests.Reflection;
 
@@ -7,7 +9,7 @@ public sealed partial class TypeExtensionsTests
     [Fact]
     public void GetStrongTypeInfo_throws_for_null()
     {
-        Assert.Throws<ArgumentNullException>(() => TypeExtensions.GetStrongTypeInfo(null!));
+        Assert.Throws<ArgumentNullException>(() => ((Type)null!).GetStrongTypeInfo());
     }
 
     [Theory]
@@ -36,12 +38,44 @@ public sealed partial class TypeExtensionsTests
         StrongTypeDefinition expectedDefinition)
     {
         var info = type.GetStrongTypeInfo();
-        
+
         Assert.NotNull(info);
         Assert.Equal(type, info.ClrType);
         Assert.Equal(expectedPrimitiveType, info.PrimitiveType);
         Assert.Equal(expectedTemplateType, info.TemplateType);
         Assert.Same(expectedDefinition, info.Definition);
+    }
+
+    [Fact]
+    public void GetStrongTypeInfo_throws_for_multiple_attributes()
+    {
+        var type = CreateType(typeof(StrongTypeAttribute<int>), typeof(StrongTypeAttribute<int, StrongIntTemplate>));
+
+        Assert.Throws<InvalidOperationException>(() => type.GetStrongTypeInfo());
+    }
+
+    [Fact]
+    public void GetStrongTypeInfo_throws_when_the_interface_is_not_implemented()
+    {
+        var type = CreateType(typeof(StrongTypeAttribute<int>));
+
+        Assert.Throws<InvalidOperationException>(() => type.GetStrongTypeInfo());
+    }
+
+    // the generator never lets such types compile, so they have to be built at run time
+    private static Type CreateType(params Type[] attributeTypes)
+    {
+        var typeBuilder = AssemblyBuilder
+            .DefineDynamicAssembly(new AssemblyName("InvalidStrongTypes"), AssemblyBuilderAccess.Run)
+            .DefineDynamicModule("InvalidStrongTypes")
+            .DefineType("InvalidStrongType");
+
+        foreach (var attributeType in attributeTypes)
+        {
+            typeBuilder.SetCustomAttribute(new CustomAttributeBuilder(attributeType.GetConstructor(Type.EmptyTypes)!, []));
+        }
+
+        return typeBuilder.CreateType();
     }
 
     private sealed class NotAStrongType;
@@ -60,11 +94,6 @@ public sealed partial class TypeExtensionsTests
 
     [StrongType<int, StrongIntTemplate>]
     private sealed partial class StrongTemplatedIntClass;
-
-    private sealed class StrongStringTemplate : IStrongTypeTemplate<string>
-    {
-        public static StrongTypeDefinition<string> Define() => StrongType.Define<string>().HasMinLength(5);
-    }
 
     private sealed class StrongIntTemplate : IStrongTypeTemplate<int>
     {

@@ -117,7 +117,13 @@ public sealed class DecimalRoundTripSqlServerTests(SqlServerDatabaseFixture data
     public sealed class Samples : TheoryData<decimal>
     {
         // SQL Server's default decimal(18,2) — values are kept within range/scale
-        public Samples() { Add(-1.5m); Add(0m); Add(12345.67m); Add(-99999999999999.99m); }
+        public Samples()
+        {
+            Add(-1.5m);
+            Add(0m);
+            Add(12345.67m);
+            Add(-99999999999999.99m);
+        }
     }
 }
 
@@ -194,7 +200,12 @@ public sealed class TimeSpanRoundTripSqlServerTests(SqlServerDatabaseFixture dat
     public sealed class Samples : TheoryData<TimeSpan>
     {
         // SQL Server's time column holds 0..24h, so durations are kept non-negative and below a day
-        public Samples() { Add(TimeSpan.Zero); Add(new TimeSpan(1, 2, 3)); Add(new TimeSpan(23, 59, 59)); }
+        public Samples()
+        {
+            Add(TimeSpan.Zero);
+            Add(new TimeSpan(1, 2, 3));
+            Add(new TimeSpan(23, 59, 59));
+        }
     }
 }
 

@@ -75,4 +75,12 @@ public sealed class NotEmptyValidatorTests
         Assert.False(result.IsValid);
         Assert.Equal("Value must not be empty.", result.ErrorMessage);
     }
+
+    [Fact]
+    public void Validate_throws_for_null()
+    {
+        var validator = new NotEmptyValidator();
+
+        Assert.Throws<ArgumentNullException>(() => validator.Validate(null!));
+    }
 }

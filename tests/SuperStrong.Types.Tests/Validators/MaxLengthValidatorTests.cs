@@ -46,4 +46,12 @@ public sealed class MaxLengthValidatorTests
         Assert.False(result.IsValid);
         Assert.Equal("Value must be at most 3 characters long.", result.ErrorMessage);
     }
+
+    [Fact]
+    public void Validate_throws_for_null()
+    {
+        var validator = new MaxLengthValidator(3);
+
+        Assert.Throws<ArgumentNullException>(() => validator.Validate(null!));
+    }
 }

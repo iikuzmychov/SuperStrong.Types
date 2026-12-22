@@ -5,6 +5,20 @@ namespace SuperStrong.Types.Tests.Validators;
 public sealed class MaxValueValidatorTests
 {
     [Fact]
+    public void Constructor_throws_for_null_max_value()
+    {
+        Assert.Throws<ArgumentNullException>(() => new MaxValueValidator<string>(null!));
+    }
+
+    [Fact]
+    public void Exposes_max_value()
+    {
+        var validator = new MaxValueValidator<int>(5);
+
+        Assert.Equal(5, validator.MaxValue);
+    }
+
+    [Fact]
     public void IsExclusive_defaults_to_false()
     {
         var validator = new MaxValueValidator<int>(5);
@@ -64,5 +78,13 @@ public sealed class MaxValueValidatorTests
 
         Assert.False(result.IsValid);
         Assert.Equal("Value must be less than 5.", result.ErrorMessage);
+    }
+
+    [Fact]
+    public void Validate_throws_for_null()
+    {
+        var validator = new MaxValueValidator<string>("a");
+
+        Assert.Throws<ArgumentNullException>(() => validator.Validate(null!));
     }
 }

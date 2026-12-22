@@ -40,7 +40,7 @@ public abstract class ValidationTests(StrongTypeGraphQLRepresentation representa
             TestContext.Current.CancellationToken);
         using var response = GraphQLTest.ToJsonDocument(result);
 
-        GraphQLTest.GetErrors(response);
+        GraphQLTest.AssertFailed(response);
     }
 
     [Fact]
@@ -57,7 +57,7 @@ public abstract class ValidationTests(StrongTypeGraphQLRepresentation representa
         var result = await executor.ExecuteAsync(request, TestContext.Current.CancellationToken);
         using var response = GraphQLTest.ToJsonDocument(result);
 
-        GraphQLTest.GetErrors(response);
+        GraphQLTest.AssertFailed(response);
     }
 
     [Fact]
@@ -70,7 +70,7 @@ public abstract class ValidationTests(StrongTypeGraphQLRepresentation representa
             TestContext.Current.CancellationToken);
         using var response = GraphQLTest.ToJsonDocument(result);
 
-        GraphQLTest.GetErrors(response);
+        GraphQLTest.AssertFailed(response);
     }
 }
 

@@ -37,4 +37,12 @@ public sealed class UpperInvariantValidatorTests
         Assert.False(result.IsValid);
         Assert.Equal("Value must be in upper invariant case.", result.ErrorMessage);
     }
+
+    [Fact]
+    public void Validate_throws_for_null()
+    {
+        var validator = new UpperInvariantValidator();
+
+        Assert.Throws<ArgumentNullException>(() => validator.Validate(null!));
+    }
 }

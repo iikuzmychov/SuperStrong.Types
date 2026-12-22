@@ -18,9 +18,7 @@ public abstract class RelationalTest<TContext>(DatabaseFixture database) : IAsyn
     public async ValueTask InitializeAsync()
     {
         await using var context = CreateDbContext();
-        await context.Database.EnsureCreatedAsync(TestContext.Current.CancellationToken);
-
-        await database.ResetAsync();
+        await database.PrepareAsync(context, TestContext.Current.CancellationToken);
     }
 
     public ValueTask DisposeAsync()

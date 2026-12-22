@@ -10,72 +10,46 @@ internal static class CodeRefactoringDriver
 {
     public static async Task<string> ApplyAsync(CodeRefactoringProvider refactoring, string source, string? actionTitle = null)
     {
-        var (document, classDeclaration) = CreateContext(source);
-        var actions = await ComputeActionsAsync(refactoring, document, classDeclaration);
+        var document = TestWorkspace.CreateDocument(new StrongTypeGenerator(), source);
+        var actions = await GetActionsAsync(refactoring, document);
+        var action = Assert.Single(actions, action => actionTitle is null || action.Title == actionTitle);
 
-        if (actionTitle is not null)
-        {
-            actions = actions.Where(action => action.Title == actionTitle).ToList();
-        }
-
-        if (actions.Count == 0)
-        {
-            return source;
-        }
-
-        var operations = await actions[0].GetOperationsAsync(CancellationToken.None);
-        var applyChanges = operations.OfType<ApplyChangesOperation>().Single();
-        var changedDocument = applyChanges.ChangedSolution.GetDocument(document.Id)!;
-        var changedText = await changedDocument.GetTextAsync();
-
-        return changedText.ToString();
+        return await CodeActionDriver.ApplyAsync(document, action);
     }
 
-    public static async Task<bool> OffersRefactoringAsync(CodeRefactoringProvider refactoring, string source)
+    public static Task<IReadOnlyList<CodeAction>> GetActionsAsync(CodeRefactoringProvider refactoring, string source)
     {
-        var (document, classDeclaration) = CreateContext(source);
-        var actions = await ComputeActionsAsync(refactoring, document, classDeclaration);
-
-        return actions.Count > 0;
+        return GetActionsAsync(refactoring, TestWorkspace.CreateDocument(new StrongTypeGenerator(), source));
     }
 
-    public static async Task<IReadOnlyList<CodeAction>> GetActionsAsync(CodeRefactoringProvider refactoring, string source)
+    private static async Task<IReadOnlyList<CodeAction>> GetActionsAsync(CodeRefactoringProvider refactoring, Document document)
     {
-        var (document, classDeclaration) = CreateContext(source);
-
-        return await ComputeActionsAsync(refactoring, document, classDeclaration);
-    }
-
-    private static async Task<List<CodeAction>> ComputeActionsAsync(
-        CodeRefactoringProvider refactoring,
-        Document document,
-        ClassDeclarationSyntax classDeclaration)
-    {
+        var classDeclaration = await FindTargetClassAsync(document);
         var actions = new List<CodeAction>();
 
         var context = new CodeRefactoringContext(
             document,
             classDeclaration.Identifier.Span,
             registerRefactoring: actions.Add,
-            CancellationToken.None);
+            TestContext.Current.CancellationToken);
 
         await refactoring.ComputeRefactoringsAsync(context);
 
         return actions;
     }
 
-    private static (Document Document, ClassDeclarationSyntax ClassDeclaration) CreateContext(string source)
+    private static async Task<ClassDeclarationSyntax> FindTargetClassAsync(Document document)
     {
-        var document = TestWorkspace.CreateDocument(new StrongTypeGenerator(), source);
-        var root = document.GetSyntaxRootAsync().GetAwaiter().GetResult()!;
+        var root = await document.GetSyntaxRootAsync(TestContext.Current.CancellationToken);
+        var classes = root!.DescendantNodes().OfType<ClassDeclarationSyntax>().ToList();
 
-        var classes = root.DescendantNodes().OfType<ClassDeclarationSyntax>().ToList();
+        return classes.FirstOrDefault(IsMarkedAsStrongType) ?? classes.First();
+    }
 
-        var classDeclaration = classes.FirstOrDefault(c => c.AttributeLists
-                .SelectMany(list => list.Attributes)
-                .Any(attribute => attribute.Name.ToString().Contains("StrongType")))
-            ?? classes.First();
-
-        return (document, classDeclaration);
+    private static bool IsMarkedAsStrongType(ClassDeclarationSyntax classDeclaration)
+    {
+        return classDeclaration.AttributeLists
+            .SelectMany(list => list.Attributes)
+            .Any(attribute => attribute.Name.ToString().Contains("StrongType"));
     }
 }

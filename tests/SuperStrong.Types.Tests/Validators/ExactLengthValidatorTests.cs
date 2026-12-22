@@ -47,4 +47,12 @@ public sealed class ExactLengthValidatorTests
         Assert.False(result.IsValid);
         Assert.Equal("Value must be exactly 3 characters long.", result.ErrorMessage);
     }
+
+    [Fact]
+    public void Validate_throws_for_null()
+    {
+        var validator = new ExactLengthValidator(3);
+
+        Assert.Throws<ArgumentNullException>(() => validator.Validate(null!));
+    }
 }

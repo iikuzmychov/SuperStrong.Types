@@ -4,74 +4,66 @@ using System.Data.Common;
 
 namespace SuperStrong.Types.EntityFrameworkCore.Tests;
 
-public abstract class DatabaseFixture : IAsyncLifetime
+/// <summary>
+/// Gives a test class its own database. The database is never dropped: it goes away together with its container.
+/// </summary>
+public abstract class DatabaseFixture(ContainerFixture container) : IAsyncLifetime
 {
     private readonly string _databaseName = $"db_{Guid.NewGuid():N}";
+    private bool _isCreated;
     private Respawner? _respawner;
 
-    public string ConnectionString { get; private set; } = null!;
+    protected string ConnectionString { get; private set; } = null!;
+
+    protected abstract IDbAdapter DbAdapter { get; }
 
     public abstract void Configure(DbContextOptionsBuilder builder);
 
-    protected abstract string AdminConnectionString { get; }
-    protected abstract IDbAdapter DbAdapter { get; }
+    protected abstract DbConnection CreateConnection();
 
-    protected abstract DbConnection CreateConnection(string connectionString);
+    protected abstract string GetDatabaseConnectionString(string serverConnectionString, string databaseName);
 
-    protected abstract string GetDatabaseConnectionString(string adminConnectionString, string databaseName);
-
-    protected abstract string GetCreateDatabaseCommandText(string databaseName);
-
-    protected abstract string GetDropDatabaseCommandText(string databaseName);
+    protected abstract void ClearConnectionPool();
 
     public async ValueTask InitializeAsync()
     {
-        await ExecuteAdminCommandAsync(GetCreateDatabaseCommandText(_databaseName));
-
-        ConnectionString = GetDatabaseConnectionString(AdminConnectionString, _databaseName);
+        ConnectionString = GetDatabaseConnectionString(await container.GetConnectionStringAsync(), _databaseName);
     }
 
-    public async ValueTask ResetAsync()
+    /// <summary>
+    /// Creates the database for the first test of the class and empties it for each of the following ones.
+    /// </summary>
+    public async Task PrepareAsync(DbContext context, CancellationToken cancellationToken)
     {
-        await using var connection = CreateConnection(ConnectionString);
-        await connection.OpenAsync();
-
-        if (_respawner is null)
+        if (!_isCreated)
         {
-            try
-            {
-                _respawner = await Respawner.CreateAsync(
-                    connection,
-                    new RespawnerOptions
-                    {
-                        DbAdapter = DbAdapter,
-                        WithReseed = true,
-                    });
-            }
-            catch (InvalidOperationException)
-            {
-                // nothing to reset
-            }
+            await context.Database.EnsureCreatedAsync(cancellationToken);
+            _isCreated = true;
 
             return;
         }
 
+        await using var connection = CreateConnection();
+        await connection.OpenAsync(cancellationToken);
+
+        _respawner ??= await Respawner.CreateAsync(
+            connection,
+            new RespawnerOptions
+            {
+                DbAdapter = DbAdapter,
+                WithReseed = true,
+            });
+
         await _respawner.ResetAsync(connection);
     }
 
-    public async ValueTask DisposeAsync()
+    public ValueTask DisposeAsync()
     {
-        await ExecuteAdminCommandAsync(GetDropDatabaseCommandText(_databaseName));
-    }
+        GC.SuppressFinalize(this);
 
-    private async Task ExecuteAdminCommandAsync(string commandText)
-    {
-        await using var connection = CreateConnection(AdminConnectionString);
-        await connection.OpenAsync();
+        // idle pooled connections of finished classes would otherwise add up to the server's connection limit
+        ClearConnectionPool();
 
-        await using var command = connection.CreateCommand();
-        command.CommandText = commandText;
-
-        await command.ExecuteNonQueryAsync();
+        return ValueTask.CompletedTask;
     }
 }

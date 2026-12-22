@@ -86,4 +86,12 @@ public sealed class PredicateValidatorTests
         Assert.False(result.IsValid);
         Assert.Equal("Value must satisfy the predicate.", result.ErrorMessage);
     }
+
+    [Fact]
+    public void Validate_throws_for_null()
+    {
+        var validator = new PredicateValidator<string>(_ => true);
+
+        Assert.Throws<ArgumentNullException>(() => validator.Validate(null!));
+    }
 }

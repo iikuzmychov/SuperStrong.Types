@@ -61,4 +61,12 @@ public sealed class ForbiddenValuesValidatorTests
         Assert.False(result.IsValid);
         Assert.Equal("Value must not be one of: admin.", result.ErrorMessage);
     }
+
+    [Fact]
+    public void Validate_throws_for_null()
+    {
+        var validator = new ForbiddenValuesValidator<string>(["a"]);
+
+        Assert.Throws<ArgumentNullException>(() => validator.Validate(null!));
+    }
 }

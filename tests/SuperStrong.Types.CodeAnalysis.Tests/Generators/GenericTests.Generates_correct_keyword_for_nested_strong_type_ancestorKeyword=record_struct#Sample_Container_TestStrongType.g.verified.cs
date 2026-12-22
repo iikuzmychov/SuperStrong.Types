@@ -4,7 +4,7 @@
 
 namespace Sample
 {
-    partial struct Container
+    partial record struct Container
     {
         [global::System.Diagnostics.DebuggerDisplayAttribute("{_value}")]
         [global::System.ComponentModel.TypeConverterAttribute(typeof(global::SuperStrong.Types.Converters.StrongTypeConverter<TestStrongType, int>))]

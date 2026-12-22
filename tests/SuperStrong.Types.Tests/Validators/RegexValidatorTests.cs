@@ -58,4 +58,12 @@ public sealed class RegexValidatorTests
         Assert.False(result.IsValid);
         Assert.Equal("Value must match the regex pattern '^[a-z]+$' (Multiline).", result.ErrorMessage);
     }
+
+    [Fact]
+    public void Validate_throws_for_null()
+    {
+        var validator = new RegexValidator(new Regex("a"));
+
+        Assert.Throws<ArgumentNullException>(() => validator.Validate(null!));
+    }
 }

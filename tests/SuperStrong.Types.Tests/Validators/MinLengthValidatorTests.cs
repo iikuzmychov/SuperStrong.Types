@@ -48,4 +48,12 @@ public sealed class MinLengthValidatorTests
         Assert.False(result.IsValid);
         Assert.Equal("Value must be at least 3 characters long.", result.ErrorMessage);
     }
+
+    [Fact]
+    public void Validate_throws_for_null()
+    {
+        var validator = new MinLengthValidator(3);
+
+        Assert.Throws<ArgumentNullException>(() => validator.Validate(null!));
+    }
 }

@@ -93,8 +93,9 @@ public abstract partial class AsPrimitiveTranslationTests(DatabaseFixture databa
                 .GroupBy(sale => sale.Tenant.AsPrimitive())
                 .Select(group => new
                 {
-                    group.Key, Count = group.Count(),
-                    Total = group.Sum(sale => sale.Amount.AsPrimitive())
+                    group.Key,
+                    Count = group.Count(),
+                    Total = group.Sum(sale => sale.Amount.AsPrimitive()),
                 })
                 .OrderByDescending(group => group.Count)
                 .ToListAsync(cancellationToken);
@@ -111,6 +112,7 @@ public abstract partial class AsPrimitiveTranslationTests(DatabaseFixture databa
                 {
                     Assert.Equal(tenantB.AsPrimitive(), group.Key);
                     Assert.Equal(1, group.Count);
+                    Assert.Equal(20m, group.Total);
                 });
 
             var byStrongType = await context.Sales
@@ -119,8 +121,18 @@ public abstract partial class AsPrimitiveTranslationTests(DatabaseFixture databa
                 .OrderByDescending(group => group.Count)
                 .ToListAsync(cancellationToken);
 
-            Assert.Equal(tenantA, byStrongType[0].Key);
-            Assert.Equal(2, byStrongType[0].Count);
+            Assert.Collection(
+                byStrongType,
+                group =>
+                {
+                    Assert.Equal(tenantA, group.Key);
+                    Assert.Equal(2, group.Count);
+                },
+                group =>
+                {
+                    Assert.Equal(tenantB, group.Key);
+                    Assert.Equal(1, group.Count);
+                });
         }
     }
 

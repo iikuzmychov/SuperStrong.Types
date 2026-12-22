@@ -145,8 +145,22 @@ public sealed class GenerateEqualityCodeRefactoringProviderTests
             }
             """;
 
-        var isRefactoringOffered = await CodeRefactoringDriver.OffersRefactoringAsync(new GenerateEqualityCodeRefactoringProvider(), source);
+        var actions = await CodeRefactoringDriver.GetActionsAsync(new GenerateEqualityCodeRefactoringProvider(), source);
 
-        Assert.False(isRefactoringOffered);
+        Assert.Empty(actions);
+    }
+
+    [Fact]
+    public async Task Does_not_offer_refactoring_for_non_strong_type_class()
+    {
+        var source = """
+            namespace Sample;
+
+            public sealed partial class NotAStrongType;
+            """;
+
+        var actions = await CodeRefactoringDriver.GetActionsAsync(new GenerateEqualityCodeRefactoringProvider(), source);
+
+        Assert.Empty(actions);
     }
 }

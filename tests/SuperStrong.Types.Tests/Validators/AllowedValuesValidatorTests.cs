@@ -61,4 +61,12 @@ public sealed class AllowedValuesValidatorTests
         Assert.False(result.IsValid);
         Assert.Equal("Value must be one of: red.", result.ErrorMessage);
     }
+
+    [Fact]
+    public void Validate_throws_for_null()
+    {
+        var validator = new AllowedValuesValidator<string>(["a"]);
+
+        Assert.Throws<ArgumentNullException>(() => validator.Validate(null!));
+    }
 }
