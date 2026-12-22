@@ -58,7 +58,7 @@ public sealed class GenerateToStringCodeRefactoringProviderTests
             [StrongType<int>]
             public sealed partial class TestStrongType
             {
-                public override string ToString() => "custom";
+                public override partial string ToString() => "custom";
             }
             """;
 

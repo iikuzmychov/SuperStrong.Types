@@ -16,7 +16,7 @@ public sealed class EqualityMembersCodeFixProviderTests
             [StrongType<int>]
             public sealed partial class TestStrongType
             {
-                public override int GetHashCode() => _value.GetHashCode();
+                public override partial int GetHashCode() => _value.GetHashCode();
             }
             """;
 

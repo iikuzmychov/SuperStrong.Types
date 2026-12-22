@@ -8,6 +8,6 @@ public partial class Container
     public sealed partial class Inner
     {
         public partial bool Equals(Inner? other) => other is not null && _value.Equals(other._value);
-        public override int GetHashCode() => _value.GetHashCode();
+        public override partial int GetHashCode() => _value.GetHashCode();
     }
 }

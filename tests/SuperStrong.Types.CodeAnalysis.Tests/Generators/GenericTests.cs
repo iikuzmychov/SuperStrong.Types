@@ -205,7 +205,31 @@ public sealed class GenericTests
     }
 
     [Fact]
-    public Task Skips_GetHashCode_generating_when_user_declares_it()
+    public Task Emits_defining_declaration_for_partial_GetHashCode()
+    {
+        var source = """
+            using SuperStrong.Types;
+
+            namespace Sample;
+
+            [StrongType<string>]
+            public sealed partial class TestStrongType
+            {
+                public override partial int GetHashCode()
+                {
+                    // custom hash code logic
+                    throw new NotImplementedException();
+                }
+            }
+            """;
+
+        var driver = SourceGeneratorDriver.Run(new StrongTypeGenerator(), source);
+
+        return Verify(driver).IgnoreGeneratedResult(SourceGeneratorDriver.IsPostInitializationSource);
+    }
+
+    [Fact]
+    public Task Emits_defining_declaration_for_non_partial_GetHashCode_so_it_does_not_compile()
     {
         var source = """
             using SuperStrong.Types;
@@ -218,6 +242,54 @@ public sealed class GenericTests
                 public override int GetHashCode()
                 {
                     // custom hash code logic
+                    throw new NotImplementedException();
+                }
+            }
+            """;
+
+        var driver = SourceGeneratorDriver.Run(new StrongTypeGenerator(), source);
+
+        return Verify(driver).IgnoreGeneratedResult(SourceGeneratorDriver.IsPostInitializationSource);
+    }
+
+    [Fact]
+    public Task Emits_defining_declaration_for_partial_ToString()
+    {
+        var source = """
+            using SuperStrong.Types;
+
+            namespace Sample;
+
+            [StrongType<string>]
+            public sealed partial class TestStrongType
+            {
+                public override partial string ToString()
+                {
+                    // custom formatting logic
+                    throw new NotImplementedException();
+                }
+            }
+            """;
+
+        var driver = SourceGeneratorDriver.Run(new StrongTypeGenerator(), source);
+
+        return Verify(driver).IgnoreGeneratedResult(SourceGeneratorDriver.IsPostInitializationSource);
+    }
+
+    [Fact]
+    public Task Emits_defining_declaration_for_non_partial_ToString_so_it_does_not_compile()
+    {
+        var source = """
+            using SuperStrong.Types;
+
+            namespace Sample;
+
+            [StrongType<string>]
+            public sealed partial class TestStrongType
+            {
+                public override string ToString()
+                {
+                    // custom formatting logic
                     throw new NotImplementedException();
                 }
             }

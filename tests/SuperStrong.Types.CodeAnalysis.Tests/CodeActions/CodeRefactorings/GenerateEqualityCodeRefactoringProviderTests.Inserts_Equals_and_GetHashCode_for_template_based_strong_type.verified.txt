@@ -11,5 +11,5 @@ public sealed class TestTemplate : IStrongTypeTemplate<int>
 public sealed partial class TestStrongType
 {
     public partial bool Equals(TestStrongType? other) => other is not null && _value.Equals(other._value);
-    public override int GetHashCode() => _value.GetHashCode();
+    public override partial int GetHashCode() => _value.GetHashCode();
 }

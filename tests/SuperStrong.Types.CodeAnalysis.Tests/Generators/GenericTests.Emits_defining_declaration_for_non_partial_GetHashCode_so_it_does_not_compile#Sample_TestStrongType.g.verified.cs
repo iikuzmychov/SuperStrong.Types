@@ -106,6 +106,8 @@ namespace Sample
 
         [global::System.CodeDom.Compiler.GeneratedCodeAttribute("SuperStrong.Types.CodeAnalysis.Generators", "{Version}")]
         public sealed override bool Equals(object? obj) => obj is TestStrongType other && Equals(other);
+
+        public override partial int GetHashCode();
     }
 
     partial class TestStrongType

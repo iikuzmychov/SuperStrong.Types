@@ -10,5 +10,5 @@ public sealed class TestTemplate : IStrongTypeTemplate<int>
 [StrongType<int, TestTemplate>]
 public sealed partial class TestStrongType
 {
-    public override string ToString() => _value.ToString();
+    public override partial string ToString() => _value.ToString();
 }

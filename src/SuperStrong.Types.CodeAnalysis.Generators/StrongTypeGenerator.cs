@@ -155,9 +155,9 @@ internal sealed class StrongTypeGenerator : IIncrementalGenerator
 
         var userDeclaresDefineImplicitly = StrongTypeDetection.DeclaresDefineImplicitly(typeSymbol, primitiveTypeSymbol);
         var userDeclaresDefineExplicitly = StrongTypeDetection.DeclaresDefineExplicitly(typeSymbol);
-        var userOverridesToString = StrongTypeDetection.DeclaresToString(typeSymbol);
+        var userDeclaresToString = StrongTypeDetection.DeclaresToString(typeSymbol);
         var userDeclaresEquals = StrongTypeDetection.DeclaresEquals(typeSymbol);
-        var userOverridesGetHashCode = StrongTypeDetection.DeclaresGetHashCode(typeSymbol);
+        var userDeclaresGetHashCode = StrongTypeDetection.DeclaresGetHashCode(typeSymbol);
 
         var optionalFeatures = FeatureRegistry.Optional
             .Select(emitter => emitter.ResolveState(typeSymbol, primitiveTypeSymbol, templateTypeSymbol, compilation))
@@ -172,9 +172,9 @@ internal sealed class StrongTypeGenerator : IIncrementalGenerator
             TemplateTypeName = templateType,
             UserDeclaresDefineImplicitly = userDeclaresDefineImplicitly,
             UserDeclaresDefineExplicitly = userDeclaresDefineExplicitly,
-            UserOverridesToString = userOverridesToString,
+            UserDeclaresToString = userDeclaresToString,
             UserDeclaresEquals = userDeclaresEquals,
-            UserOverridesGetHashCode = userOverridesGetHashCode,
+            UserDeclaresGetHashCode = userDeclaresGetHashCode,
             OptionalFeatures = optionalFeatures,
         };
     }

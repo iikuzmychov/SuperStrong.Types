@@ -12,9 +12,9 @@ internal sealed record StrongTypeModel
     public required string? TemplateTypeName { get; init; }
     public required bool UserDeclaresDefineImplicitly { get; init; }
     public required bool UserDeclaresDefineExplicitly { get; init; }
-    public required bool UserOverridesToString { get; init; }
+    public required bool UserDeclaresToString { get; init; }
     public required bool UserDeclaresEquals { get; init; }
-    public required bool UserOverridesGetHashCode { get; init; }
+    public required bool UserDeclaresGetHashCode { get; init; }
     public required ImmutableArray<OptionalFeatureState> OptionalFeatures { get; init; }
 
     public string HintName

@@ -78,7 +78,7 @@ public sealed class GenerateEqualityCodeRefactoringProviderTests
             [StrongType<int>]
             public sealed partial class TestStrongType
             {
-                public override int GetHashCode() => 0;
+                public override partial int GetHashCode() => 0;
             }
             """;
 
@@ -141,7 +141,7 @@ public sealed class GenerateEqualityCodeRefactoringProviderTests
             public sealed partial class TestStrongType
             {
                 public partial bool Equals(TestStrongType? other) => other is not null;
-                public override int GetHashCode() => 0;
+                public override partial int GetHashCode() => 0;
             }
             """;
 

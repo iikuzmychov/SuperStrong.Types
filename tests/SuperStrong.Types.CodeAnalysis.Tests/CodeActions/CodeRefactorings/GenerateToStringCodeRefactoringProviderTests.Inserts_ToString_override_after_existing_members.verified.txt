@@ -9,5 +9,5 @@ public sealed partial class TestStrongType
     {
     }
 
-    public override string ToString() => _value.ToString();
+    public override partial string ToString() => _value.ToString();
 }

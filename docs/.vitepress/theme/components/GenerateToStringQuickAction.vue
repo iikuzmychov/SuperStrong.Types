@@ -17,6 +17,6 @@ import QuickActionMockup from './QuickActionMockup.vue'
       { label: 'Generate ToString()', selected: true },
     ]"
   >
-    <div class="line indent-4 added"><span class="plus">+</span><span class="keyword">public override string</span> <span class="method">ToString</span>() => _value.<span class="method">ToString</span>();</div>
+    <div class="line indent-4 added"><span class="plus">+</span><span class="keyword">public override partial string</span> <span class="method">ToString</span>() => _value.<span class="method">ToString</span>();</div>
   </QuickActionMockup>
 </template>

@@ -35,7 +35,7 @@ internal sealed class GenerateToStringCodeRefactoringProvider : CodeRefactoringP
         CancellationToken cancellationToken)
     {
         var memberDeclaration = SyntaxFactory.ParseMemberDeclaration(
-            "public override string ToString() => _value.ToString();")!;
+            "public override partial string ToString() => _value.ToString();")!;
 
         var newClassDeclaration = classDeclaration
             .EnsureBlockBody()
